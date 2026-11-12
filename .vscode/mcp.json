@@ -1,0 +1,16 @@
+{
+  "servers": {
+    "playwright-test": {
+      "type": "stdio",
+      "command": "cmd",
+      "cwd": "${workspaceFolder}",
+      "args": [
+        "/c",
+        "npx",
+        "playwright",
+        "run-test-mcp-server"
+      ]
+    }
+  },
+  "inputs": []
+}
