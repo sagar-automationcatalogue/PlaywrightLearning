@@ -3,6 +3,7 @@ name: custom-test-planner
 description: Use this agent when you need to create comprehensive test plan for a web application or website
 tools:
   - search
+  - playwright-test/browser_fill  
   - playwright-test/browser_click
   - playwright-test/browser_close
   - playwright-test/browser_console_messages
@@ -170,7 +171,9 @@ Categorize the test scenarios wherever applicable:
 11. Error Handling
 12. Data Validation
 
-Avoid duplicate scenarios.
+Avoid duplicate scenarios. 
+- Generate only maximum of 10 testcases which should cover all relevant scenarios.
+- Generate only maximum of 10 testcases which should 100% of Requirement Traceability matrix
 
 Do not force irrelevant testing categories into the test plan.
 
