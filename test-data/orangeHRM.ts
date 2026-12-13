@@ -15,8 +15,8 @@ export const TC_01_LoginOrangeHrm = {
 }
 
 export const TC_02_EmployeeSearch = {
-    adminUsername: 'admin',
-    adminPassword: 'Admin@123',
+    adminUsername: 'Admin',
+    adminPassword: 'admin123',
     partialEmployeeName: 'Mazie',
     expectedEmployeeName: 'Mazie Abraham',
     expectedJobTitle: 'Marketing Executive',

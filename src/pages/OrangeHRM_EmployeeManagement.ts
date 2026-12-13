@@ -1,5 +1,6 @@
 import { Page, Locator, expect } from "@playwright/test";
 import { URLConfig } from "../config/URLConfig";
+import { orangeHRMBaseURL } from "../config/EnvironmentConfig";
 
 export class OrangeHRM_EmployeeManagement{
     page: Page;
@@ -34,6 +35,11 @@ export class OrangeHRM_EmployeeManagement{
     private attachmentQuickSearchButton: Locator;
     private attachmentEmployeeTable: Locator;
     private attachmentEmployeeRows: Locator;
+    private modernEmployeeNameSearch: Locator;
+    private modernEmployeeIdFilter: Locator;
+    private modernSearchButton: Locator;
+    private modernResetButton: Locator;
+    private modernEmployeeRows: Locator;
 
     constructor(page: Page){
         this.page = page;
@@ -67,6 +73,11 @@ export class OrangeHRM_EmployeeManagement{
         this.attachmentQuickSearchButton = page.locator('.employee-navbar-button').first();
         this.attachmentEmployeeTable = page.locator('#employeeListTable');
         this.attachmentEmployeeRows = page.locator('#employeeListTable tbody tr');
+        this.modernEmployeeNameSearch = page.getByPlaceholder('Type for hints...').first();
+        this.modernEmployeeIdFilter = page.locator('.oxd-grid-item').filter({ hasText: 'Employee Id' }).locator('input').first();
+        this.modernSearchButton = page.getByRole('button', { name: 'Search', exact: true });
+        this.modernResetButton = page.getByRole('button', { name: 'Reset', exact: true });
+        this.modernEmployeeRows = page.locator('.oxd-table-body .oxd-table-row');
     }
 
     async clickAddEmployee(){
@@ -77,6 +88,66 @@ export class OrangeHRM_EmployeeManagement{
 
     async verifyEmployeeListOpened(): Promise<void>{
         await this.page.waitForURL(new RegExp(URLConfig.UI.OrangeHRM.employeeListURL), { timeout: 30000 });
+    }
+
+    async openModernEmployeeList(): Promise<void>{
+        await this.page.goto(`${orangeHRMBaseURL.replace(/\/+$/, '')}/web/index.php/pim/viewEmployeeList`);
+        await expect(this.page).toHaveURL(/pim\/viewEmployeeList/i);
+        await expect(this.modernEmployeeRows.first()).toBeVisible({ timeout: 30000 });
+    }
+
+    async verifyModernAutoSuggestion(): Promise<{ employeeName: string; employeeId: string }> {
+        await this.modernResetButton.click({ noWaitAfter: true });
+        const firstRow = this.modernEmployeeRows.first();
+        await expect(firstRow).toBeVisible();
+        const firstName = (await firstRow.locator('.oxd-table-cell').nth(2).innerText()).trim();
+        const lastName = (await firstRow.locator('.oxd-table-cell').nth(3).innerText()).trim();
+        const employeeId = (await firstRow.locator('.oxd-table-cell').nth(1).innerText()).trim();
+        const employeeName = `${firstName} ${lastName}`.trim();
+        const partialName = firstName.substring(0, Math.min(3, firstName.length));
+
+        await this.modernEmployeeNameSearch.fill(partialName);
+        const suggestion = this.page.getByRole('option', { name: employeeName, exact: true }).first();
+        await expect(suggestion).toBeVisible({ timeout: 20000 });
+        await suggestion.click({ noWaitAfter: true });
+        await expect(this.modernEmployeeNameSearch).toHaveValue(employeeName);
+        await this.modernSearchButton.click({ noWaitAfter: true });
+
+        const selectedRow = this.modernEmployeeRows.filter({ hasText: employeeName }).first();
+        await expect(selectedRow).toBeVisible({ timeout: 30000 });
+        await expect(selectedRow).toContainText(employeeId);
+        return { employeeName, employeeId };
+    }
+
+    async verifyModernValidEmployeeId(): Promise<{ employeeName: string; employeeId: string }> {
+        await this.modernResetButton.click({ noWaitAfter: true });
+        const firstRow = this.modernEmployeeRows.first();
+        await expect(firstRow).toBeVisible();
+        const employeeId = (await firstRow.locator('.oxd-table-cell').nth(1).innerText()).trim();
+        const firstName = (await firstRow.locator('.oxd-table-cell').nth(2).innerText()).trim();
+        const lastName = (await firstRow.locator('.oxd-table-cell').nth(3).innerText()).trim();
+        const employeeName = `${firstName} ${lastName}`.trim();
+
+        await this.modernEmployeeIdFilter.fill(employeeId);
+        await expect(this.modernEmployeeIdFilter).toHaveValue(employeeId);
+        await this.modernSearchButton.click({ noWaitAfter: true });
+
+        await expect(this.modernEmployeeRows).toHaveCount(1, { timeout: 30000 });
+        await expect(this.modernEmployeeRows.first()).toContainText(employeeId);
+        await expect(this.modernEmployeeRows.first()).toContainText(employeeName);
+        return { employeeName, employeeId };
+    }
+
+    async verifyModernNonExistingEmployeeId(): Promise<string> {
+        await this.modernResetButton.click({ noWaitAfter: true });
+        const employeeId = '999999999';
+        await this.modernEmployeeIdFilter.fill(employeeId);
+        await expect(this.modernEmployeeIdFilter).toHaveValue(employeeId);
+        await this.modernSearchButton.click({ noWaitAfter: true });
+
+        await expect(this.page.getByText('No Records Found', { exact: true })).toBeVisible({ timeout: 30000 });
+        await expect(this.modernEmployeeRows).toHaveCount(0);
+        return employeeId;
     }
 
     async openEmployeeProfile(employeeName: string): Promise<void>{
