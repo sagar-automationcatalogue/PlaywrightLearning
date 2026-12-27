@@ -67,6 +67,18 @@ export class OrangeHRM_EmployeeProfile{
             .filter({ hasNotText: TC_05_EmployeeAttachment.noDataMessage });
     }
 
+    async verifyModernEmployeeIdentity(employeeName: string, employeeId: string): Promise<void>{
+        await expect(this.personalDetailsHeading).toBeVisible();
+        const employeeIdInput = this.page.locator('.oxd-input-group')
+            .filter({ has: this.page.getByText('Employee Id', { exact: true }) }).locator('input');
+        await expect(employeeIdInput).toHaveValue(employeeId);
+        const firstName = await this.page.getByRole('textbox', { name: 'First Name' }).inputValue();
+        const middleName = await this.page.getByRole('textbox', { name: 'Middle Name' }).inputValue();
+        const lastName = await this.page.getByRole('textbox', { name: 'Last Name' }).inputValue();
+        expect([firstName, middleName, lastName].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim())
+            .toBe(employeeName.replace(/\s+/g, ' ').trim());
+    }
+
     async openPersonalDetailsForAttachment(employeeName: string): Promise<void>{
         await expect(this.personalDetailsTab).toBeVisible();
         await this.personalDetailsTab.click();

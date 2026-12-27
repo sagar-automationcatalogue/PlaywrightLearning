@@ -90,6 +90,26 @@ export class OrangeHRM_EmployeeManagement{
         await this.page.waitForURL(new RegExp(URLConfig.UI.OrangeHRM.employeeListURL), { timeout: 30000 });
     }
 
+    async openModernEmployeeListFromMenu(): Promise<void>{
+        await this.page.getByRole('link', { name: 'PIM', exact: true }).click();
+        await expect(this.page).toHaveURL(/pim\/viewEmployeeList/i);
+    }
+
+    async verifyModernEmployeeList(): Promise<void>{
+        await expect(this.page.getByRole('heading', { name: 'Employee Information' })).toBeVisible();
+        for (const filterName of ['Employee Name', 'Employee Id', 'Employment Status', 'Supervisor Name', 'Job Title', 'Sub Unit']) {
+            const filter = this.page.locator('.oxd-grid-item').filter({ has: this.page.getByText(filterName, { exact: true }) });
+            await expect(filter).toBeVisible();
+            await expect(filter.locator('input, .oxd-select-text')).toBeVisible();
+        }
+        await expect(this.modernSearchButton).toBeVisible();
+        await expect(this.modernResetButton).toBeVisible();
+        for (const headerName of [/^Id\b/, /^First \(& Middle\) Name/, /^Last Name/, /^Job Title/, /^Employment Status/]) {
+            await expect(this.page.getByRole('columnheader', { name: headerName })).toBeVisible();
+        }
+        await expect(this.modernEmployeeRows.first()).toBeVisible();
+    }
+
     async openModernEmployeeList(): Promise<void>{
         await this.page.goto(`${orangeHRMBaseURL.replace(/\/+$/, '')}/web/index.php/pim/viewEmployeeList`);
         await expect(this.page).toHaveURL(/pim\/viewEmployeeList/i);
@@ -136,6 +156,11 @@ export class OrangeHRM_EmployeeManagement{
         await expect(this.modernEmployeeRows.first()).toContainText(employeeId);
         await expect(this.modernEmployeeRows.first()).toContainText(employeeName);
         return { employeeName, employeeId };
+    }
+
+    async openModernSearchedEmployeeProfile(): Promise<void>{
+        await this.modernEmployeeRows.first().locator('.oxd-table-cell').nth(2).click();
+        await expect(this.page).toHaveURL(/pim\/viewPersonalDetails\/empNumber\//i);
     }
 
     async verifyModernNonExistingEmployeeId(): Promise<string> {
