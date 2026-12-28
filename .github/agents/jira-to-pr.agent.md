@@ -63,6 +63,9 @@ Never run dependent agents in parallel. Retain all source paths, story context,
 selected IDs and approval state in this conversation. A new story or materially
 changed plan invalidates earlier approvals. Use the actual workspace as truth.
 Keep VS Code default tool permissions; never use autopilot to bypass human gates.
+For every delegated call, explicitly pass the exact configured target agent in
+the delegation tool's agent-name parameter (for example, `agentName: custom-github-pr`).
+Never rely on the default/current agent when invoking a named delegate.
 
 Modes:
 - Jira retrieval diagnostic: when the user explicitly requests retrieval or
