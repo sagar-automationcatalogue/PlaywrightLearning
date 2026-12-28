@@ -21,6 +21,10 @@ export class AutomationExercise_ProductsPage {
     private productAvailability: Locator;
     private productCondition: Locator;
     private productBrand: Locator;
+    private productDetailQuantity: Locator;
+    private addToCartButton: Locator;
+    private addedToCartHeading: Locator;
+    private addedToCartConfirmation: Locator;
 
     constructor(page: Page) {
         this.page = page;
@@ -39,6 +43,10 @@ export class AutomationExercise_ProductsPage {
         this.productAvailability = this.productInformation.getByRole("paragraph").filter({ hasText: /^Availability:/ });
         this.productCondition = this.productInformation.getByRole("paragraph").filter({ hasText: /^Condition:/ });
         this.productBrand = this.productInformation.getByRole("paragraph").filter({ hasText: /^Brand:/ });
+        this.productDetailQuantity = this.productInformation.locator("#quantity");
+        this.addToCartButton = this.productInformation.getByRole("button", { name: /Add to cart/i });
+        this.addedToCartHeading = this.page.getByRole("heading", { name: "Added!" });
+        this.addedToCartConfirmation = this.page.getByText("Your product has been added to cart.", { exact: true });
     }
 
     async openHomeAndProductsCatalog(): Promise<number> {
@@ -179,5 +187,23 @@ export class AutomationExercise_ProductsPage {
         console.log("Navigated to Products page");
         await expect(this.page).toHaveURL(joinBaseURL(automationExerciseBaseURL, URLConfig.UI.AutomationExercise.productURL));
         console.log("All products page is loaded");
+    }
+
+    async addFirstAvailableProductWithDefaultQuantity(): Promise<string> {
+        const selectedProductCard = this.productCards.first();
+        await expect(selectedProductCard).toBeVisible();
+        const productName = (await selectedProductCard.locator(".productinfo p").innerText()).trim();
+        expect(productName).not.toBe("");
+
+        await selectedProductCard.getByRole("link", { name: "View Product" }).click();
+        await expect(this.page).toHaveURL(new RegExp(`${URLConfig.UI.AutomationExercise.productDetailsURL}/\\d+$`));
+        await expect(this.productDetailHeading).toHaveText(productName);
+        await expect(this.productAvailability).toContainText("In Stock");
+        await expect(this.productDetailQuantity).toHaveValue("1");
+
+        await this.addToCartButton.click();
+        await expect(this.addedToCartHeading).toBeVisible();
+        await expect(this.addedToCartConfirmation).toBeVisible();
+        return productName;
     }
 }
