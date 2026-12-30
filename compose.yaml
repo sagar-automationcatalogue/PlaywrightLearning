@@ -1,0 +1,19 @@
+services:
+  tests:
+    image: playwright-learning:${IMAGE_TAG:-v1}
+    build: .
+    init: true
+    shm_size: "1gb"
+    environment:
+      - thinking_baseURL
+      - automationExercise_UI_baseURL
+      - demoWebShop_UI_baseURL
+      - expandTesting_UI_baseURL
+      - orangeHRM_UI_baseURL
+      - sauceDemo_UI_baseURL
+      - practiceSoftwareTesting_UI_baseURL
+      - practiceSoftwareTesting_API_baseURL
+      - automationExercise_API_baseURL
+    volumes:
+      - ./docker-output/automation-reports:/work/automation-reports
+      - ./docker-output/test-results:/work/test-results

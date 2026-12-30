@@ -6,6 +6,9 @@ node_modules/
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
-package-lock.json
 automation-reports/
 .env
+.env.*
+*.image.tar
+*.tar.xz
+/docker-output/

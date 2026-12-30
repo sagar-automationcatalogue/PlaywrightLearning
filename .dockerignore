@@ -1,0 +1,32 @@
+# Start with an empty build context and opt in only the framework inputs.
+**
+!package.json
+!package-lock.json
+!tsconfig.json
+!playwright.config.ts
+!playwright.docker.config.ts
+!src/
+!src/**
+!tests/
+!tests/**
+!test-data/
+!test-data/**
+!docker/
+!docker/check.spec.ts
+
+# Keep these out even if nested in one of the allowed directories.
+**/.DS_Store
+**/.git
+**/.env
+**/.env.*
+**/.npmrc
+**/.auth
+**/node_modules
+**/test-results
+**/automation-reports
+**/playwright-report
+**/blob-report
+**/storageState*.json
+**/*.pem
+**/*.key
+**/*.pfx
