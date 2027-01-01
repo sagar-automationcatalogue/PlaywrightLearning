@@ -4,8 +4,6 @@ import { orangeHRMBaseURL } from '../../../src/config/EnvironmentConfig';
 import { OrangeHRM_LoginPage } from '../../../src/pages/OrangeHRM_LoginPage';
 import { OrangeHRM_EmployeeManagement } from '../../../src/pages/OrangeHRM_EmployeeManagement';
 
-// spec: specs/test_plan_20261213-0741-SCRUM-6.md
-// seed: tests/seed.spec.ts
 // Jira: SCRUM-6 AC-01
 
 test.describe('PIM Employee Information', () => {
@@ -17,5 +15,6 @@ test.describe('PIM Employee Information', () => {
         const employeeManagementPage = new OrangeHRM_EmployeeManagement(page);
         await employeeManagementPage.openModernEmployeeListFromMenu();
         await employeeManagementPage.verifyModernEmployeeList();
+
     });
 });
