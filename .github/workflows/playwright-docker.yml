@@ -24,7 +24,7 @@ jobs:
               run: docker compose build tests
 
             - name: Execute Playwright Tests
-              run: docker compose run --rm T tests --grep "@smoke"
+              run: docker compose run --rm tests --grep "@smoke"
 
             - name: Upload Playwright reports
               uses: actions/upload-artifact@v7
