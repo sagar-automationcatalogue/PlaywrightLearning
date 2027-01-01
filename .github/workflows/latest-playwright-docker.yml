@@ -133,7 +133,7 @@ jobs:
                   username: ${{ secrets.MAIL_USERNAME }}
                   password: ${{ secrets.MAIL_PASSWORD }}
                   subject: "Playwright ${{ job.status }} - ${{ github.workflow }}"
-                  to: sagar.automationcatalogue8@gmail.com
+                  to: sagar.automationcatalogue@gmail.com
                   from: "Playwright CICD <${{ secrets.MAIL_USERNAME }}>"
                   html_body: |
                       <h2>Playwright GitHub Actions Report</h2>
