@@ -1,0 +1,117 @@
+name: Latest Playwright with Docker
+on:
+    workflow_dispatch:
+        inputs:
+            all:
+                description: Run all test cases
+                type: boolean
+                default: false
+            smoke:
+                description: Smoke tests
+                type: boolean
+                default: false
+            sanity:
+                description: Sanity tests
+                type: boolean
+                default: false
+            regression:
+                description: Regression tests
+                type: boolean
+                default: false
+            ui:
+                description: All UI tests
+                type: boolean
+                default: false
+            api:
+                description: All API tests
+                type: boolean
+                default: false
+            orangehrm:
+                description: OrangeHRM tests
+                type: boolean
+                default: false
+            demowebshop:
+                description: DemoWebShop tests
+                type: boolean
+                default: false
+            automationexercise:
+                description: AutomationExercise tests
+                type: boolean
+                default: false
+            expandtesting:
+                description: ExpandTesting tests
+                type: boolean
+                default: false
+            practicesoftware:
+                description: PracticeSoftware tests
+                type: boolean
+                default: false
+            saucedemo:
+                description: SauceDemo tests
+                type: boolean
+                default: false
+
+permissions:
+    contents: read
+
+jobs:
+    docker-tests:
+        runs-on: ubuntu-latest
+        timeout-minutes: 115
+
+        env:
+            IMAGE_TAG: ${{ github.sha }}
+
+        steps:
+            - name: Checkout source code
+              uses: actions/checkout@v6
+
+            - name: Validate Docker Compose
+              run: docker compose config --quiet
+
+            - name: Build Custom Docker Image
+              run: docker compose build tests
+
+            - name: Execute selected Playwright Tests
+              shell: bash
+              run: |
+                  test_args=()
+                  grep_tags=()
+                  test_paths=()
+
+                  if [ "${{ inputs.all }}" != "true" ]; then
+                      if [ "${{ inputs.smoke }}" = "true" ]; then grep_tags+=("@smoke"); fi
+                      if [ "${{ inputs.sanity }}" = "true" ]; then grep_tags+=("@sanity"); fi
+                      if [ "${{ inputs.regression }}" = "true" ]; then grep_tags+=("@regression"); fi
+
+                      if [ "${{ inputs.ui }}" = "true" ]; then test_paths+=("tests/ui"); fi
+                      if [ "${{ inputs.api }}" = "true" ]; then test_paths+=("tests/api"); fi
+                      if [ "${{ inputs.orangehrm }}" = "true" ]; then test_paths+=("tests/ui/OrangeHRM"); fi
+                      if [ "${{ inputs.demowebshop }}" = "true" ]; then test_paths+=("tests/ui/DemoWebShop"); fi
+                      if [ "${{ inputs.automationexercise }}" = "true" ]; then test_paths+=("tests/ui/AutomationExercise"); fi
+                      if [ "${{ inputs.expandtesting }}" = "true" ]; then test_paths+=("tests/ui/ExpandTesting"); fi
+                      if [ "${{ inputs.practicesoftware }}" = "true" ]; then test_paths+=("tests/ui/PracticeSoftware"); fi
+                      if [ "${{ inputs.saucedemo }}" = "true" ]; then test_paths+=("tests/ui/SauceDemo"); fi
+
+                      if [ ${#grep_tags[@]} -gt 0 ]; then
+                          grep_regex=$(IFS='|'; echo "${grep_tags[*]}")
+                          test_args+=("--grep" "${grep_regex}")
+                      fi
+
+                      if [ ${#test_paths[@]} -eq 0 ]; then
+                          test_paths=("tests")
+                      fi
+                  else
+                      test_paths=("tests")
+                  fi
+
+                  echo "Running Playwright test paths: ${test_paths[*]}"
+                  docker compose run --rm tests "${test_args[@]}" "${test_paths[@]}"
+
+            - name: Upload Playwright reports
+              uses: actions/upload-artifact@v7
+              if: ${{ !cancelled() }}
+              with:
+                name: docker-playwright-report
+                path: docker-output/
+                retention-days: 7
