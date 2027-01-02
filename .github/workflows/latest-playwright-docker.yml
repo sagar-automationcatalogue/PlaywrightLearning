@@ -130,11 +130,11 @@ jobs:
                   server_address: smtp.gmail.com
                   server_port: 465
                   secure: true
-                  username: ${{ secrets.MAIL_USERNAME }}
-                  password: ${{ secrets.MAIL_PASSWORD }}
+                  username: ${{ secrets.GMAIL_USERNAME }}
+                  password: ${{ secrets.GMAIL_APP_PASSWORD }}
                   subject: "Playwright ${{ job.status }} - ${{ github.workflow }}"
                   to: sagar.automationcatalogue@gmail.com
-                  from: "Playwright CICD <${{ secrets.MAIL_USERNAME }}>"
+                  from: "Playwright CICD <${{ secrets.GMAIL_USERNAME }}>"
                   html_body: |
                       <h2>Playwright GitHub Actions Report</h2>
                       <p><strong>Status:</strong> ${{ job.status }}</p>
