@@ -1,9 +1,6 @@
 name: Playwright with Docker
 
 on:
-    push:
-        branches: [main, automation_sagar]
-
     pull_request:
         branches: [main]
 
