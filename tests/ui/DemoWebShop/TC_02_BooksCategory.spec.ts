@@ -6,6 +6,7 @@ test('@sanity TC_02_BooksCategory: Verify sorting, price filtering, page size an
     // Step 1: Open Demo Web Shop and verify the home page.
     let ob1 = new DemoWebShop_HomePage(page);
     await ob1.openDemoWebShopAndVerifyHomePage();
+    console.log("Demo Web Shop home page opened and verified successfully.");
 
     // Steps 2-3: Open Books and verify the category heading.
     let ob2 = new DemoWebShop_CataloguePage(page);
