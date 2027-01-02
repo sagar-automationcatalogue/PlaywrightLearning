@@ -1,0 +1,26 @@
+name: My First GitHub Actions Workflow
+
+on:
+  workflow_dispatch:
+
+jobs:
+  first-job:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Welcome message
+        run: echo "Hello, GitHub Actions!"
+
+      - name: Print Operating System Info
+        run: 'echo "The operating system is: ${{ runner.os }}"'
+
+      - name: Print Current Date and Time
+        run: 'echo "The current date and time is: $(date)"'
+
+      - name: Print Current Working Directory
+        run: 'echo "The current working directory is: $(pwd)"'
+
+      - name: Print Node version
+        run: 'echo "The Node version is: $(node -v)"'
+
+        
