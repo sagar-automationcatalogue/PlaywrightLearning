@@ -1,0 +1,41 @@
+name: Playwright with Docker
+
+on:
+    push:
+        branches: [main, automation_sagar]
+
+    pull_request:
+        branches: [main]
+
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    playwright-docker-tests:
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Checkout Source Code
+              uses: actions/checkout@v6
+
+            - name: validate docker compose file
+              run: docker-compose config --quiet
+
+            - name: Build Custom Docker Image
+              run: docker-compose build tests
+
+            - name: Execute Playwright Tests in Docker
+              run:  docker compose run --rm tests --grep "@smoke"
+
+            - name: Upload Playwright Test Results
+              uses: actions/upload-artifact@v7
+              if: ${{!cancelled()}}
+              with:
+                  name: docker-playwright-report
+                  path: |
+                        docker-output/automation-reports/
+                        docker-output/test-results/
+                  retention-days: 7
+
