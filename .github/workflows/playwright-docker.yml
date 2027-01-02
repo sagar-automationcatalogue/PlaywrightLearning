@@ -20,11 +20,11 @@ jobs:
             - name: Checkout Source Code
               uses: actions/checkout@v6
 
-            - name: validate docker compose file
-              run: docker-compose config --quiet
+            - name: Validate Docker Compose File
+              run: docker compose config --quiet
 
             - name: Build Custom Docker Image
-              run: docker-compose build tests
+              run: docker compose build tests
 
             - name: Execute Playwright Tests in Docker
               run:  docker compose run --rm tests --grep "@smoke"
