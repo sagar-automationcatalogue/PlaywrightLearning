@@ -2,7 +2,7 @@ name: Latest Playwright Without Docker
 
 on: 
     schedule:
-        - cron: '11 3 * * *' # Runs every day at 08:41 AM IST (03:11 UTC)
+        - cron: '12 3 * * *' # Runs every day at 08:41 AM IST (03:11 UTC)
 
     pull_request:
         branches: [main, automation_development]
